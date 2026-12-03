@@ -318,7 +318,7 @@
   // `you` at all, so this only bites the broker deployment.)
   const clearMine=()=>{
     if(myId){ dismissedId=myId; try{ localStorage.setItem(DIS_KEY,myId); }catch(_){} }
-    setMy(null); you=null; renderYou(); $('board').focus();
+    setMy(null); you=null; renderYou(); validate(); $('board').focus();
   };
   // Dismiss for the states whose box is purely a record (failed / cancelled / expired).
   // Deliberately not on 'done': its box holds a live download link, and there is already
