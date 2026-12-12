@@ -343,19 +343,53 @@ jobs:
       - name: Apply selected build options
         if: steps.in.outputs.options != ''
         env:
+          DEFCONFIG: ${{ steps.in.outputs.defconfig }}
           OPTIONS: ${{ steps.in.outputs.options }}
           OPTION_DEFS: ${{ steps.in.outputs.option_defs }}
         run: |
           set -euo pipefail
           # thingino's user config layer: user/common/local.fragment is merged into the
           # build config after the camera defconfig, which is the supported way to flip
-          # extra BR2 symbols per build (docs: config model in AGENTS.md). Symbols whose
-          # dependencies aren't met on this board are dropped by Kconfig at config time,
-          # exactly like any menuconfig choice that becomes unavailable.
+          # extra BR2 symbols per build (docs: config model in AGENTS.md).
           mkdir -p thingino/user/common
           printf '%s\n' "$OPTION_DEFS" | tr ',' '\n' > thingino/user/common/local.fragment
           echo "Build options: $OPTIONS"
           cat thingino/user/common/local.fragment
+
+          # Kconfig silently drops a symbol whose dependencies this board doesn't meet
+          # (NetConsole needs Ethernet or USB OTG and a post-2013 U-Boot), which would
+          # ship an image labelled with an option it lacks. So generate the config now,
+          # before the long compile, and refuse to go on unless every requested line
+          # survived. The same check runs again on the final config after the build.
+          # `make fast` later finds this .config up to date and keeps it.
+          cat > "$RUNNER_TEMP/check-options.sh" <<'CHECK'
+          #!/usr/bin/env bash
+          # usage: check-options.sh <stage>; env: DEFCONFIG OPTIONS OPTION_DEFS
+          set -euo pipefail
+          stage="$1"
+          # The camera's top-level Buildroot config is the one beside thingino's
+          # .config.deps; every package build dir has its own .config too.
+          mapfile -t deps < <(find thingino/output -name .config.deps -type f)
+          if [[ ${#deps[@]} -ne 1 ]]; then
+            echo "::error::Expected one thingino config under thingino/output, found ${#deps[@]}"; exit 1
+          fi
+          cfg="$(dirname "${deps[0]}")/.config"
+          missing=()
+          IFS=',' read -ra defs <<< "$OPTION_DEFS"
+          for d in "${defs[@]}"; do grep -qxF -- "$d" "$cfg" || missing+=("${d%%=*}"); done
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            msg="Selected build options ($OPTIONS) are not available for ${DEFCONFIG} on this branch: Kconfig dropped ${missing[*]} (unmet dependencies, e.g. no Ethernet/USB OTG or an older bootloader). Build again without them."
+            echo "::error title=Build option not available::$msg"
+            echo "- options: \`$OPTIONS\` **not available** ($stage): ${missing[*]}" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "All requested option lines present in $cfg ($stage)."
+          [[ "$stage" == "final config" ]] && echo "- options: \`$OPTIONS\` verified in the final config" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+          CHECK
+          chmod +x "$RUNNER_TEMP/check-options.sh"
+          ( cd thingino && BOARD="$DEFCONFIG" GROUP="${GROUP:-}" make defconfig WORKFLOW=1 )
+          "$RUNNER_TEMP/check-options.sh" "pre-build config"
 
       - name: Build firmware
         env:
@@ -364,6 +398,15 @@ jobs:
           set -euo pipefail
           cd thingino
           BOARD="$DEFCONFIG" GROUP="${GROUP:-}" make fast WORKFLOW=1
+
+      - name: Verify build options in the final config
+        if: steps.in.outputs.options != ''
+        env:
+          DEFCONFIG: ${{ steps.in.outputs.defconfig }}
+          OPTIONS: ${{ steps.in.outputs.options }}
+          OPTION_DEFS: ${{ steps.in.outputs.option_defs }}
+        run: |
+          "$RUNNER_TEMP/check-options.sh" "final config"
 
       - name: Collect image
         env:

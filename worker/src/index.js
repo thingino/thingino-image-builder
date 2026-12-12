@@ -255,40 +255,21 @@ const refConfig = async (env) => refConfigFrom(await getSetting(env, "branches")
 const normRefWith = (rc, ref) => (rc.enabled.includes(ref) ? ref : rc.default);
 
 // ---- selectable build options ----------------------------------------------
-// The allowlist is the single source of truth (mirrors BUILD_OPTIONS in the Rust
-// broker; keep the two in lockstep — a catalog that diverges sends the UI checkboxes
-// the other backend rejects). A request may only carry ids this list contains, so
-// arbitrary config lines can never reach the build. `defs` holds the Buildroot lines
-// the id expands to; the workflow injects them through thingino's user-layer
-// local.fragment. `label`/`desc` follow the Buildroot Config.in convention: an
-// untagged entry is English, <lang> suffixes are translations, picked by Accept-Language.
-const BUILD_OPTIONS = [
-  {
-    id: "netconsole",
-    defs: ["BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y"],
-    label: [
-      ["", "NetConsole (U-Boot console over UDP)"],
-      ["sk", "NetConsole (konzola U-Bootu cez UDP)"],
-      ["de", "NetConsole (U-Boot-Konsole über UDP)"],
-      ["fr", "NetConsole (console U-Boot sur UDP)"],
-      ["es", "NetConsole (consola de U-Boot por UDP)"],
-    ],
-    desc: [
-      ["", "Get an interactive U-Boot prompt over the network instead of the serial port. Needs a board with Ethernet or USB OTG; only effective on branches whose bootloader supports it (ciao, master)."],
-      ["sk", "Interaktívna konzola U-Bootu po sieti namiesto sériového portu. Vyžaduje dosku s Ethernetom alebo USB OTG; účinné len na vetvách, ktorých bootloader to podporuje (ciao, master)."],
-      ["de", "Interaktive U-Boot-Eingabeaufforderung über das Netzwerk statt der seriellen Schnittstelle. Erfordert ein Board mit Ethernet oder USB OTG; nur wirksam in Zweigen mit unterstützendem Bootloader (ciao, master)."],
-      ["fr", "Invitation de commande U-Boot interactive via le réseau au lieu du port série. Nécessite une carte avec Ethernet ou USB OTG ; efficace uniquement sur les branches dont le bootloader le permet (ciao, master)."],
-      ["es", "Consola interactiva de U-Boot por red en lugar del puerto serie. Requiere una placa con Ethernet u USB OTG; solo tiene efecto en ramas cuyo bootloader lo admite (ciao, master)."],
-    ],
-  },
-];
+// The catalog is build-options.json at the repo root, shared verbatim with the Rust
+// broker (which include_str!s the same file), so the two backends cannot drift. It is
+// the single source of truth: a request may only carry ids it contains, so arbitrary
+// config lines can never reach the build. `defs` holds the Buildroot lines the id
+// expands to; the workflow injects them through thingino's user-layer local.fragment.
+// `label`/`desc`/`warn` map a primary language subtag to text, "en" being the fallback;
+// `warn` is the short caution the page shows next to Build while the option is on.
+// The broker's build_options_catalog_is_well_formed test checks the file's shapes.
+import BUILD_OPTIONS from "../../build-options.json";
 const buildOption = (id) => BUILD_OPTIONS.find((o) => o.id === id);
-// Localized field: exact lang → untagged (English) → fallback (mirrors the broker's
+// Localized field: exact lang → English → fallback (mirrors the broker's
 // build_option_text).
-const buildOptionText = (fields, lang, fallback) => {
-  const hit = fields.find(([l]) => l === lang) || fields.find(([l]) => l === "");
-  return hit ? hit[1] : fallback;
-};
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const buildOptionText = (fields = {}, lang, fallback) =>
+  has(fields, lang) ? fields[lang] : has(fields, "en") ? fields.en : fallback;
 // Validate + canonicalise a requested option-id list (mirrors normalize_options):
 // unknown ids → "unknown option: <id>" (400), dupes dropped, result sorted and
 // comma-joined; null = ok with this canonical string. Empty id strings are ignored,
@@ -312,10 +293,13 @@ function acceptLang(request) {
   const raw = request.headers.get("accept-language") || "";
   let best = null; // [q, tag]
   for (const part of raw.split(",")) {
-    const [tagRaw, qRaw] = part.trim().split(";q=");
+    // Split on ';' and trim: RFC 9110 allows whitespace around it ("de ; q=0.8").
+    const [tagRaw, ...params] = part.split(";");
     const tag = (tagRaw || "").trim();
     if (!tag || tag === "*") continue;
-    const q = qRaw !== undefined ? parseFloat(qRaw) : 1;
+    const qp = params.map((p) => p.trim()).find((p) => /^q=/i.test(p));
+    const qv = qp !== undefined ? parseFloat(qp.slice(2)) : NaN;
+    const q = Number.isNaN(qv) ? 1 : qv;
     if (!(q > 0)) continue;
     if (!best || q > best[0]) best = [q, tag];
   }
@@ -328,6 +312,7 @@ async function handleBuildOptions(request, env) {
       id: o.id,
       label: buildOptionText(o.label, lang, o.id),
       desc: buildOptionText(o.desc, lang, ""),
+      warn: buildOptionText(o.warn, lang, ""),
     })),
     200, env
   );

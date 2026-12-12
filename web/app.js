@@ -25,29 +25,46 @@
   /* ---- extra build options (allowlisted by the broker; id -> checkbox in Settings) ----
    * Fetched from /api/build-options in the page's language. A 404 (broker predating the
    * endpoint) leaves the list empty and the Settings section hidden: nothing here is
-   * required for a plain build. Saved the way the branch is: Settings > Save writes
-   * OPTS_KEY, and a share link's ?opts= applies to its own visit only. */
-  const OPTS_KEY='thingino_opts', OPT_RE=/^[a-z0-9_-]+(,[a-z0-9_-]+)*$/;   // canonical form the broker accepts
-  let OPTS=[];   // [{id,label,desc}] as delivered
+   * required for a plain build. Only Settings > Save changes them (saved in OPTS_KEY):
+   * share links never carry options, since a link that switched one on (NetConsole opens
+   * a U-Boot prompt to the LAN) would ride along unnoticed into the visitor's build. */
+  const OPTS_KEY='thingino_opts', OPT_RE=/^[a-z0-9_-]+$/;   // id shape the broker accepts
+  let OPTS=[];   // [{id,label,desc,warn}] as delivered
   let selOpts=(localStorage.getItem(OPTS_KEY)||'').split(',').filter(Boolean);   // ids the next build carries
   const activeOpts=()=>OPTS.map(o=>o.id).filter(id=>selOpts.includes(id));   // only ids the catalog has
+  const settingsOpen=()=>!$('settings-overlay').classList.contains('d-none');
   // Rebuilt from selOpts each time Settings opens, so Cancel discards (as with the branch).
+  // A re-render while the dialog is open (language switch) keeps what is ticked on screen,
+  // so unsaved changes survive it.
   function renderOptions(){
     const box=$('options-list');
     if(!box) return;
+    const on=settingsOpen()&&box.querySelector('.build-option')
+      ?[...box.querySelectorAll('.build-option:checked')].map(c=>c.value):selOpts;
     $('options-section').classList.toggle('d-none',!OPTS.length);
     box.innerHTML=OPTS.map(o=>
       '<div class="form-check">'
-      +`<input class="form-check-input build-option" type="checkbox" id="opt-${esc(o.id)}" value="${esc(o.id)}"${selOpts.includes(o.id)?' checked':''}>`
+      +`<input class="form-check-input build-option" type="checkbox" id="opt-${esc(o.id)}" value="${esc(o.id)}"${on.includes(o.id)?' checked':''}>`
       +`<label class="form-check-label small" for="opt-${esc(o.id)}">${esc(o.label)}`
       +(o.desc?`<div class="small muted">${esc(o.desc)}</div>`:'')
       +'</label></div>').join('');
+  }
+  // The saved options stay in view beside the Build button, each as its catalog warning
+  // (or label), so an option switched on weeks ago can't be forgotten. Click = Settings.
+  function renderActiveOpts(){
+    const el=$('opts-active');
+    if(!el) return;
+    const on=OPTS.filter(o=>selOpts.includes(o.id));
+    el.classList.toggle('d-none',!on.length);
+    el.innerHTML=on.map(o=>
+      `<button type="button" class="btn btn-outline-warning btn-sm py-0 opts-active-btn" data-help="help_opts_active" title="${esc(I18N.t('help_opts_active'))}">`
+      +`<i class="bi bi-exclamation-triangle me-1"></i>${esc(o.warn||o.label)}</button>`).join('');
   }
   async function fetchOptions(){
     const r=await api('/api/build-options',{headers:{'accept-language':I18N.lang}});
     if(!r.ok||!Array.isArray(r.data)) return;   // older broker / transient error: no options
     OPTS=r.data.filter(o=>o&&typeof o.id==='string'&&OPT_RE.test(o.id));
-    renderOptions(); syncUrl();
+    renderOptions(); renderActiveOpts(); applyHelpMode();
   }
   // Poll cadence: 5s while your own build is active; idle backs off 15s -> 30s -> 60s;
   // nothing at all while the tab is hidden. wake() snaps back to the fast cadence on user
@@ -134,13 +151,12 @@
   let linkBoard='', linkRef='', linkMsg=null, linkProbed=false;
   (function readLink(){
     const q=new URLSearchParams(location.search);
-    const b=(q.get('board')||'').trim(), r=(q.get('branch')||'').trim(), o=(q.get('opts')||'').trim();
+    const b=(q.get('board')||'').trim(), r=(q.get('branch')||'').trim();
     // The bad token is not echoed back into the page: it came from the URL, so it is
     // attacker-controlled, and the message reads fine without it.
     if(b){ if(DEFCONFIG_RE.test(b)) linkBoard=b; else linkMsg={k:'link_bad_board',sticky:1}; }
-    // Options from a link are only shape-checked here; ids the catalog lacks are ignored,
-    // and the broker is the real gate at build time. Not saved, like the link's branch.
-    if(o&&OPT_RE.test(o)) selOpts=o.split(',');
+    // An ?opts= from older links is ignored on purpose: build options come only from
+    // this visitor's own Settings (see OPTS_KEY above).
     // Kept raw and judged in resolveRef(): whether this branch is offered depends on a
     // list that may not have arrived yet, and a verdict reached against the seed list
     // above would be a guess.
@@ -199,6 +215,10 @@
   function renderBranchOptions(){
     const box=$('branch-list');
     if(!box) return;
+    // While the dialog is open (a language switch or a stats poll re-renders it), keep
+    // the unsaved pick on screen if that branch is still offered.
+    const ticked=settingsOpen()&&box.querySelector('.branch-radio:checked');
+    const pick=ticked&&REFS.includes(ticked.value)?ticked.value:curRef;
     box.innerHTML=REFS.map((r,i)=>
       '<div class="form-check" data-help="help_branch">'
       +`<input class="form-check-input branch-radio" type="radio" name="branch" id="branch-opt-${i}" value="${esc(r)}">`
@@ -206,7 +226,7 @@
       +(r===DEF_REF?` <span class="small muted">${esc(I18N.t('branch_default'))}</span>`:'')
       +'</label></div>').join('');
     const els=box.querySelectorAll('.branch-radio');
-    for(let i=0;i<els.length;i++) els[i].checked=(els[i].value===curRef);
+    for(let i=0;i<els.length;i++) els[i].checked=(els[i].value===pick);
   }
   function renderLinkMsg(){
     const m=$('linkmsg');
@@ -270,7 +290,6 @@
     const v=$('board').value.trim();
     if(allowed.has(v)) u.searchParams.set('board',v);
     u.searchParams.set('branch',curRef);
-    const o=activeOpts(); if(o.length) u.searchParams.set('opts',o.join(','));
     return u.toString();
   }
   // Mirror the selection into the address bar so copying it by hand works too. replaceState,
@@ -376,7 +395,7 @@
         <button class="btn btn-outline-secondary btn-sm" id="again">${I18N.t('build_another_btn')}</button></div>
         <div class="small text-warning mt-2"><i class="bi bi-clock me-1"></i>${I18N.t('download_window_note',{mins:retentionMins})}</div></div>`;
     else if(you.state==='failed')
-      h=`<div class="alert alert-danger alert-dismissible mb-0">${dismissBtn()}<i class="bi bi-exclamation-triangle-fill me-1"></i><strong>${I18N.t('state_failed')}</strong>${meta}<div class="mt-2"><button class="btn btn-outline-warning btn-sm" id="again">${I18N.t('try_again_btn')}</button></div></div>`;
+      h=`<div class="alert alert-danger alert-dismissible mb-0">${dismissBtn()}<i class="bi bi-exclamation-triangle-fill me-1"></i><strong>${I18N.t('state_failed')}</strong>${meta}${you.options?`<div class="small mt-2">${I18N.t('failed_options_hint')}</div>`:''}<div class="mt-2"><button class="btn btn-outline-warning btn-sm" id="again">${I18N.t('try_again_btn')}</button></div></div>`;
     else
       h=`<div class="alert alert-secondary alert-dismissible mb-0">${dismissBtn()}<strong>${you.state==='expired'?I18N.t('state_expired'):I18N.t('state_cancelled')}</strong>${meta}<div class="mt-2"><button class="btn btn-outline-secondary btn-sm" id="again">${I18N.t('build_again_btn')}</button></div></div>`;
     mb.innerHTML=h;
@@ -529,12 +548,13 @@
     const sel=document.querySelector('.branch-radio:checked');
     if(sel&&REFS.includes(sel.value)&&sel.value!==curRef){ curRef=sel.value; localStorage.setItem(REF_KEY,curRef); linkProbed=false; loadBoards(); wake(true); syncUrl(); }
     const opts=[...document.querySelectorAll('.build-option:checked')].map(c=>c.value);
-    if(opts.join(',')!==activeOpts().join(',')){ selOpts=opts; localStorage.setItem(OPTS_KEY,selOpts.join(',')); syncUrl(); }
+    if(opts.join(',')!==activeOpts().join(',')){ selOpts=opts; localStorage.setItem(OPTS_KEY,selOpts.join(',')); renderActiveOpts(); applyHelpMode(); }
     closeSettings();
   }
   // Privacy opens in an overlay: markup in index.html, wiring shared with the admin page
   // in privacy-modal.js (loaded before this file).
   $('settings-btn').addEventListener('click',openSettings);
+  $('opts-active').addEventListener('click',e=>{ if(e.target.closest('.opts-active-btn')) openSettings(); });
   $('settings-cancel').addEventListener('click',closeSettings);
   $('settings-save').addEventListener('click',saveSettings);
   $('settings-overlay').addEventListener('click',e=>{ if(e.target===$('settings-overlay')) closeSettings(); });

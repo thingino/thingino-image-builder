@@ -31,6 +31,7 @@ I18N.add("ko", {
   notice_warning: "경고",
   notice_caution: "주의",
   meta_defconfig: "defconfig",
+  meta_options: "옵션",
   meta_build_id: "빌드 ID",
   deduped_note: "기존의 동일한 이미지를 재사용했습니다",
   state_queued: "대기 중",
@@ -81,6 +82,12 @@ I18N.add("ko", {
   help_lang: "인터페이스 언어를 전환합니다(브라우저에서 자동 감지).",
   help_settings: "설정: 빌드에 사용할 thingino 브랜치를 선택합니다.",
   help_branch: "빌드할 thingino 브랜치를 선택하세요. 카메라 목록도 그에 맞게 업데이트됩니다.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "빌드 옵션",
+  help_options: "추가로 포함할 기능입니다. 선택한 카메라나 브랜치에서 사용할 수 없는 옵션이 있으면 빌드가 오류로 중단됩니다.",
+  help_opts_active: "이 옵션은 다음 빌드에 적용됩니다. 클릭하면 설정에서 변경할 수 있습니다.",
+  failed_options_hint: "이 빌드에는 추가 옵션이 있었습니다. 이 카메라에서 사용할 수 없는 옵션이 있으면 빌드가 중단됩니다. 설정에서 끄고 다시 시도하세요.",
   setting_help_label: "도움말 힌트 표시: 아무 컨트롤에나 마우스를 올리면 힌트가 표시됩니다.",
   privacy_link: "개인정보처리방침",
   // share links (?board=&branch=) + the copy-link button

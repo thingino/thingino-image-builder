@@ -31,6 +31,7 @@ I18N.add("nl", {
   notice_warning: "Waarschuwing",
   notice_caution: "Let op",
   meta_defconfig: "defconfig",
+  meta_options: "opties",
   meta_build_id: "build-id",
   deduped_note: "bestaande identieke image hergebruikt",
   state_queued: "In wachtrij",
@@ -81,6 +82,12 @@ I18N.add("nl", {
   help_lang: "Wijzig de taal van de interface (automatisch gedetecteerd uit je browser).",
   help_settings: "Instellingen: kies uit welke thingino-branch wordt gebouwd.",
   help_branch: "Kies de thingino-branch om vanaf te bouwen. De cameralijst wordt overeenkomstig bijgewerkt.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Build-opties",
+  help_options: "Extra functies om mee te compileren. Is een optie niet beschikbaar voor de gekozen camera of branch, dan stopt de build met een foutmelding.",
+  help_opts_active: "Deze opties gelden voor je volgende build. Klik om ze in Instellingen te wijzigen.",
+  failed_options_hint: "Deze build had extra opties. Is er een niet beschikbaar voor deze camera, dan stopt de build: zet hem uit in Instellingen en probeer het opnieuw.",
   setting_help_label: "Hulptips tonen: beweeg over een element voor een tip.",
   privacy_link: "privacy",
   // share links (?board=&branch=) + the copy-link button

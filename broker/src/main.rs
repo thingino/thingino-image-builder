@@ -20,9 +20,9 @@
 //! FAILED_RETENTION_SECS, BUILD_TIMEOUT_SECS, IP_HEADER, ADMIN_TOKEN.
 
 use std::{
-    collections::HashSet,
+    collections::{BTreeMap, HashSet},
     net::{IpAddr, SocketAddr},
-    sync::Arc,
+    sync::{Arc, LazyLock},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -99,55 +99,44 @@ struct Thingino {
     fetched_at: i64,
 }
 
-/// One selectable extra build option (e.g. NetConsole). The allowlist below is the
-/// single source of truth: a request may only carry ids it contains, so arbitrary
-/// config lines can never reach the build. `defs` holds the Buildroot config lines the
-/// id expands to; the workflow injects them through thingino's user-layer
-/// `local.fragment`, which is exactly the mechanism the option's own docs describe.
-/// `label`/`desc` follow the Buildroot Config.in convention: an untagged entry is
-/// English, `<lang>` suffixes are translations. The UI picks `<lang>` → untagged → id.
+/// One selectable extra build option (e.g. NetConsole). The catalog lives in
+/// `build-options.json` at the repo root, shared verbatim with the Cloudflare Worker so
+/// the two backends cannot drift, and is compiled into the binary. It is the single
+/// source of truth: a request may only carry ids it contains, so arbitrary config lines
+/// can never reach the build. `defs` holds the Buildroot config lines the id expands
+/// to; the workflow injects them through thingino's user-layer `local.fragment`.
+/// `label`/`desc`/`warn` map a primary language subtag to text, `en` being the
+/// fallback; `warn`, when present, is the short caution shown next to the Build button
+/// while the option is selected.
+#[derive(Deserialize)]
 struct BuildOption {
-    id: &'static str,
-    defs: &'static [&'static str],
-    label: &'static [(&'static str, &'static str)],
-    desc: &'static [(&'static str, &'static str)],
+    id: String,
+    defs: Vec<String>,
+    label: BTreeMap<String, String>,
+    #[serde(default)]
+    desc: BTreeMap<String, String>,
+    #[serde(default)]
+    warn: BTreeMap<String, String>,
 }
 
 // ids: lowercase letters, digits, dash/underscore (go into JSON, URLs and event logs
-// unchanged); defs: whole `BR2_*` assignment lines, validated shape so nothing else
-// can ever be written into the fragment.
-const BUILD_OPTIONS: &[BuildOption] = &[
-    BuildOption {
-        id: "netconsole",
-        defs: &["BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y"],
-        label: &[
-            ("", "NetConsole (U-Boot console over UDP)"),
-            ("sk", "NetConsole (konzola U-Bootu cez UDP)"),
-            ("de", "NetConsole (U-Boot-Konsole über UDP)"),
-            ("fr", "NetConsole (console U-Boot sur UDP)"),
-            ("es", "NetConsole (consola de U-Boot por UDP)"),
-        ],
-        desc: &[
-            ("", "Get an interactive U-Boot prompt over the network instead of the serial port. Needs a board with Ethernet or USB OTG; only effective on branches whose bootloader supports it (ciao, master)."),
-            ("sk", "Interaktívna konzola U-Bootu po sieti namiesto sériového portu. Vyžaduje dosku s Ethernetom alebo USB OTG; účinné len na vetvách, ktorých bootloader to podporuje (ciao, master)."),
-            ("de", "Interaktive U-Boot-Eingabeaufforderung über das Netzwerk statt der seriellen Schnittstelle. Erfordert ein Board mit Ethernet oder USB OTG; nur wirksam in Zweigen mit unterstützendem Bootloader (ciao, master)."),
-            ("fr", "Invitation de commande U-Boot interactive via le réseau au lieu du port série. Nécessite une carte avec Ethernet ou USB OTG ; efficace uniquement sur les branches dont le bootloader le permet (ciao, master)."),
-            ("es", "Consola interactiva de U-Boot por red en lugar del puerto serie. Requiere una placa con Ethernet u USB OTG; solo tiene efecto en ramas cuyo bootloader lo admite (ciao, master)."),
-        ],
-    },
-];
+// unchanged); defs: whole `BR2_*` assignment lines in the shape the workflow
+// re-validates, so nothing else can ever be written into the fragment. Both are
+// checked by the `build_options_catalog_is_well_formed` test.
+static BUILD_OPTIONS: LazyLock<Vec<BuildOption>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../build-options.json")).expect("build-options.json is valid")
+});
 
 fn build_option(id: &str) -> Option<&'static BuildOption> {
     BUILD_OPTIONS.iter().find(|o| o.id == id)
 }
 
-/// Pick a localized field: exact lang → untagged (English) → fallback.
-fn build_option_text(fields: &[(&str, &str)], lang: &str, fallback: &str) -> String {
+/// Pick a localized field: exact lang → English → fallback.
+fn build_option_text(fields: &BTreeMap<String, String>, lang: &str, fallback: &str) -> String {
     fields
-        .iter()
-        .find(|(l, _)| *l == lang)
-        .or_else(|| fields.iter().find(|(l, _)| l.is_empty()))
-        .map(|(_, v)| v.to_string())
+        .get(lang)
+        .or_else(|| fields.get("en"))
+        .cloned()
         .unwrap_or_else(|| fallback.to_string())
 }
 
@@ -174,7 +163,7 @@ fn normalize_options(req: &[String]) -> Result<String, String> {
 
 /// Canonical options string → the Buildroot config lines the workflow injects.
 fn build_option_defs(options: &str) -> String {
-    options.split(',').filter_map(build_option).flat_map(|o| o.defs.iter().copied()).collect::<Vec<_>>().join(",")
+    options.split(',').filter_map(build_option).flat_map(|o| o.defs.iter().map(String::as_str)).collect::<Vec<_>>().join(",")
 }
 
 #[derive(Clone)]
@@ -1094,8 +1083,9 @@ async fn get_build_options(headers: HeaderMap) -> Response {
         .map(|o| {
             json!({
                 "id": o.id,
-                "label": build_option_text(o.label, &lang, o.id),
-                "desc": build_option_text(o.desc, &lang, ""),
+                "label": build_option_text(&o.label, &lang, &o.id),
+                "desc": build_option_text(&o.desc, &lang, ""),
+                "warn": build_option_text(&o.warn, &lang, ""),
             })
         })
         .collect();
@@ -1103,22 +1093,30 @@ async fn get_build_options(headers: HeaderMap) -> Response {
 }
 
 /// Primary language of an Accept-Language header: first quality-ordered tag, with its
-/// region stripped ("sk-SK,cs;q=0.8" → "sk"). The option catalog only has a handful of
-/// translations; anything unmatched falls through to the untagged English entry.
+/// region stripped ("sk-SK,cs;q=0.8" → "sk"). Anything the option catalog has no
+/// translation for falls through to its English entry.
 fn accept_lang(headers: &HeaderMap) -> String {
     let raw = headers
         .get(header::ACCEPT_LANGUAGE)
         .and_then(|v| v.to_str().ok())
         .unwrap_or("");
-    // Parse the q-values properly enough: "*q=0" tags (never send) are skipped.
+    // Parse the q-values properly enough: "q=0" tags (never send) are skipped. RFC 9110
+    // allows whitespace around the ';' ("de ; q=0.8"), so split on ';' and trim each
+    // parameter rather than matching the literal ";q=".
     let mut best: Option<(f32, &str)> = None;
     for part in raw.split(',') {
-        let mut it = part.trim().split(";q=");
+        let mut it = part.split(';');
         let tag = it.next().unwrap_or("").trim();
         if tag.is_empty() || tag == "*" {
             continue;
         }
-        let q: f32 = it.next().and_then(|v| v.trim().parse().ok()).unwrap_or(1.0);
+        let q: f32 = it
+            .find_map(|p| {
+                let p = p.trim();
+                p.strip_prefix("q=").or_else(|| p.strip_prefix("Q="))
+            })
+            .and_then(|v| v.trim().parse().ok())
+            .unwrap_or(1.0);
         if q <= 0.0 {
             continue;
         }
@@ -3302,23 +3300,49 @@ mod build_option_tests {
         assert_eq!(build_option_defs("netconsole"), "BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y");
         // unknown ids contribute nothing (dispatch only ever passes normalized input)
         assert_eq!(build_option_defs("netconsole,nope"), "BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y");
-        // every allowlisted option's defs are whole BR2_* assignment lines -- the shape
-        // the workflow re-validates before writing them into the fragment.
-        for o in BUILD_OPTIONS {
-            for line in o.defs {
-                assert!(line.starts_with("BR2_") && line.contains('='), "bad def line: {line}");
-                assert!(!line.contains('\n') && !line.contains(','), "def line must be single-line, comma-free: {line}");
+    }
+
+    /// The shared catalog (build-options.json) is data anyone can edit, so hold every
+    /// entry to the shapes the rest of the pipeline relies on: ids as the UI's OPT_RE
+    /// and the workflow's options check accept them, def lines as the workflow's
+    /// `odef_re` (^BR2_[A-Z0-9_]+=[A-Za-z0-9._/+"]+$) accepts them, English text present.
+    #[test]
+    fn build_options_catalog_is_well_formed() {
+        assert!(!BUILD_OPTIONS.is_empty());
+        let mut seen = HashSet::new();
+        for o in BUILD_OPTIONS.iter() {
+            assert!(seen.insert(o.id.as_str()), "duplicate id: {}", o.id);
+            assert!(
+                !o.id.is_empty() && o.id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_'),
+                "bad id: {}",
+                o.id
+            );
+            assert!(!o.defs.is_empty(), "{}: no defs", o.id);
+            for line in &o.defs {
+                let (sym, val) = line.split_once('=').unwrap_or_else(|| panic!("bad def line: {line}"));
+                let sym_ok = sym
+                    .strip_prefix("BR2_")
+                    .is_some_and(|r| !r.is_empty() && r.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_'));
+                let val_ok = !val.is_empty() && val.bytes().all(|b| b.is_ascii_alphanumeric() || b"._/+\"".contains(&b));
+                assert!(sym_ok && val_ok, "def line outside the workflow's accepted shape: {line}");
+            }
+            assert!(o.label.contains_key("en"), "{}: no English label", o.id);
+            for (field, m) in [("desc", &o.desc), ("warn", &o.warn)] {
+                assert!(m.is_empty() || m.contains_key("en"), "{}: {field} has translations but no English", o.id);
             }
         }
     }
 
     #[test]
     fn option_text_falls_back_lang_then_english() {
-        let f = [("","Eng"),("sk","SK"),("de","DE")][..].to_vec();
+        let f: BTreeMap<String, String> = [("en", "Eng"), ("sk", "SK"), ("de", "DE")]
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
         assert_eq!(build_option_text(&f, "sk", "id"), "SK");
         assert_eq!(build_option_text(&f, "de", "id"), "DE");
-        assert_eq!(build_option_text(&f, "ja", "id"), "Eng", "untranslated falls back to untagged");
-        assert_eq!(build_option_text(&[], "sk", "id"), "id", "no fields at all -> fallback");
+        assert_eq!(build_option_text(&f, "ja", "id"), "Eng", "untranslated falls back to English");
+        assert_eq!(build_option_text(&BTreeMap::new(), "sk", "id"), "id", "no fields at all -> fallback");
     }
 
     #[test]
@@ -3333,6 +3357,13 @@ mod build_option_tests {
         let mut h = HeaderMap::new();
         h.insert(header::ACCEPT_LANGUAGE, "*;q=1.0,de;q=0.0,fr;q=0.7".parse().unwrap());
         assert_eq!(accept_lang(&h), "fr");
+        // whitespace around the parameter separator must not lose the q-value or the tag
+        let mut h = HeaderMap::new();
+        h.insert(header::ACCEPT_LANGUAGE, "en;q=0.5, de ; q=0.8,fr; q=0.7".parse().unwrap());
+        assert_eq!(accept_lang(&h), "de");
+        let mut h = HeaderMap::new();
+        h.insert(header::ACCEPT_LANGUAGE, "de; q=0.8, en;q=0.9".parse().unwrap());
+        assert_eq!(accept_lang(&h), "en");
         let h = HeaderMap::new();
         assert_eq!(accept_lang(&h), "");
     }

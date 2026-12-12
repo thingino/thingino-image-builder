@@ -5,6 +5,8 @@ ENV BUILD_SHA=$BUILD_SHA
 WORKDIR /src/broker
 COPY broker/Cargo.toml broker/Cargo.lock ./
 COPY broker/src ./src
+# Option catalog shared with the Worker; main.rs include_str!s it from ../../ (= /src).
+COPY build-options.json /src/
 RUN cargo build --release
 
 FROM debian:bookworm-slim

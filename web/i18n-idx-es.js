@@ -31,6 +31,7 @@ I18N.add("es", {
   notice_warning: "Advertencia",
   notice_caution: "Precaución",
   meta_defconfig: "defconfig",
+  meta_options: "opciones",
   meta_build_id: "id de compilación",
   deduped_note: "se reutilizó una imagen idéntica existente",
   state_queued: "En cola",
@@ -81,6 +82,12 @@ I18N.add("es", {
   help_lang: "Cambia el idioma de la interfaz (detectado automáticamente de tu navegador).",
   help_settings: "Ajustes: elige desde qué rama de thingino compilar.",
   help_branch: "Elige la rama de thingino desde la que compilar. La lista de cámaras se actualiza en consecuencia.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Opciones de compilación",
+  help_options: "Funciones adicionales para incluir en la compilación. Si una opción no está disponible para la cámara o rama elegida, la compilación se detiene con un error.",
+  help_opts_active: "Estas opciones se aplican a tu próxima compilación. Haz clic para cambiarlas en Ajustes.",
+  failed_options_hint: "Esta compilación tenía opciones adicionales. Si alguna no está disponible para esta cámara, la compilación se detiene: desactívala en Ajustes y vuelve a intentarlo.",
   setting_help_label: "Muestra sugerencias de ayuda: pasa el cursor sobre cualquier control para ver un consejo.",
   privacy_link: "privacidad",
   // share links (?board=&branch=) + the copy-link button

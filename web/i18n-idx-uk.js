@@ -31,6 +31,7 @@ I18N.add("uk", {
   notice_warning: "Попередження",
   notice_caution: "Обережно",
   meta_defconfig: "defconfig",
+  meta_options: "опції",
   meta_build_id: "ID збірки",
   deduped_note: "повторно використано наявний ідентичний образ",
   state_queued: "У черзі",
@@ -81,6 +82,12 @@ I18N.add("uk", {
   help_lang: "Перемкнути мову інтерфейсу (визначається автоматично за вашим браузером).",
   help_settings: "Налаштування: виберіть, з якої гілки thingino виконувати збірку.",
   help_branch: "Виберіть гілку thingino для збірки. Список камер оновлюється відповідно.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Опції збирання",
+  help_options: "Додаткові функції для включення у збирання. Якщо опція недоступна для вибраної камери чи гілки, збирання зупиниться з помилкою.",
+  help_opts_active: "Ці опції застосуються до вашого наступного збирання. Натисніть, щоб змінити їх у налаштуваннях.",
+  failed_options_hint: "Це збирання мало додаткові опції. Якщо якась недоступна для цієї камери, збирання зупиняється: вимкніть її в налаштуваннях і спробуйте знову.",
   setting_help_label: "Показувати підказки: наведіть курсор на будь-який елемент керування, щоб побачити підказку.",
   privacy_link: "конфіденційність",
   // share links (?board=&branch=) + the copy-link button
