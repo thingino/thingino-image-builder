@@ -31,6 +31,7 @@ I18N.add("zh-CN", {
   notice_warning: "警告",
   notice_caution: "小心",
   meta_defconfig: "defconfig",
+  meta_options: "选项",
   meta_build_id: "构建 ID",
   deduped_note: "复用了已存在的相同镜像",
   state_queued: "已排队",
@@ -81,6 +82,12 @@ I18N.add("zh-CN", {
   help_lang: "切换界面语言（自动从你的浏览器检测）。",
   help_settings: "设置：选择用于构建的 thingino 分支。",
   help_branch: "选择用于构建的 thingino 分支。摄像头列表会相应更新。",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "构建选项",
+  help_options: "额外编译进固件的功能。如果某个选项不适用于所选摄像头或分支，构建会报错停止。",
+  help_opts_active: "这些选项将用于你的下一次构建。点击可在设置中修改。",
+  failed_options_hint: "此次构建带有额外选项。如果其中某项不适用于该摄像头，构建会停止：请在设置中关闭它后重试。",
   setting_help_label: "显示帮助提示：将鼠标悬停在任意控件上即可查看提示。",
   privacy_link: "隐私",
   // share links (?board=&branch=) + the copy-link button

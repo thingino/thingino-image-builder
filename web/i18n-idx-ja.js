@@ -31,6 +31,7 @@ I18N.add("ja", {
   notice_warning: "警告",
   notice_caution: "注意",
   meta_defconfig: "defconfig",
+  meta_options: "オプション",
   meta_build_id: "ビルドID",
   deduped_note: "既存の同一イメージを再利用しました",
   state_queued: "待機中",
@@ -81,6 +82,12 @@ I18N.add("ja", {
   help_lang: "インターフェースの言語を切り替えます（ブラウザから自動検出）。",
   help_settings: "設定：ビルドに使用する thingino ブランチを選びます。",
   help_branch: "ビルド元の thingino ブランチを選択します。カメラ一覧もそれに合わせて更新されます。",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "ビルドオプション",
+  help_options: "追加で組み込む機能です。選択したカメラやブランチで使えないオプションがあると、ビルドはエラーで停止します。",
+  help_opts_active: "これらのオプションは次のビルドに適用されます。クリックすると設定で変更できます。",
+  failed_options_hint: "このビルドには追加オプションがありました。このカメラで使えないものがあるとビルドは停止します。設定でオフにしてもう一度お試しください。",
   setting_help_label: "ヘルプヒントを表示：任意のコントロールにカーソルを合わせるとヒントが表示されます。",
   privacy_link: "プライバシー",
   // share links (?board=&branch=) + the copy-link button

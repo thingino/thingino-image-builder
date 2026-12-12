@@ -31,6 +31,7 @@ I18N.add("tr", {
   notice_warning: "Uyarı",
   notice_caution: "Dikkat",
   meta_defconfig: "defconfig",
+  meta_options: "seçenekler",
   meta_build_id: "derleme kimliği",
   deduped_note: "mevcut özdeş bir imaj yeniden kullanıldı",
   state_queued: "Kuyrukta",
@@ -81,6 +82,12 @@ I18N.add("tr", {
   help_lang: "Arayüz dilini değiştirir (tarayıcınızdan otomatik algılanır).",
   help_settings: "Ayarlar: hangi thingino dalından derleme yapılacağını seçin.",
   help_branch: "Derlemenin yapılacağı thingino dalını seçin. Kamera listesi buna göre güncellenir.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Derleme seçenekleri",
+  help_options: "Derlemeye eklenecek ek özellikler. Seçilen kamera veya dal için kullanılamayan bir seçenek derlemeyi bir hatayla durdurur.",
+  help_opts_active: "Bu seçenekler bir sonraki derlemenize uygulanır. Ayarlar'da değiştirmek için tıklayın.",
+  failed_options_hint: "Bu derlemede ek seçenekler vardı. Biri bu kamera için kullanılamıyorsa derleme durur: Ayarlar'da kapatıp yeniden deneyin.",
   setting_help_label: "Yardım ipuçlarını göster: ipucu için herhangi bir kontrolün üzerine gelin.",
   privacy_link: "gizlilik",
   // share links (?board=&branch=) + the copy-link button

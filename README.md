@@ -31,6 +31,18 @@ browser ──POST /api/build──▶ Rust broker ──repository_dispatch─�
   `<branch>@<hash>` commit badge track the choice. Which branches are on offer is an
   admin setting (the *Buildable branches* card picks them from the firmware repo's
   real branch list), so the page reads them from the API rather than hardcoding them.
+- **Build options**: optional extras as checkboxes in **Settings** (off by default,
+  saved like the branch), from a server-side **allowlist** (`GET /api/build-options`),
+  not free-form config. The catalog is [`build-options.json`](build-options.json), shared
+  by the Rust broker (compiled in) and the Worker (bundled), with labels, descriptions and
+  a short warning per language. Currently **NetConsole**
+  (`BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y`), written to thingino's
+  `user/common/local.fragment`. Selected options stay visible under the Build button.
+  Options the board can't honor (NetConsole needs Ethernet or USB OTG and a recent
+  U-Boot) are dropped by Kconfig, so the workflow generates the config first and fails
+  the build with a clear error if a requested line didn't survive, and checks the final
+  config again after the build. Options are part of the dedup key and are never taken
+  from share links.
 - **Share links**: `?board=<defconfig>&branch=<ref>` opens the page with that
   camera and branch already selected (never auto-building), and the **Copy link**
   button produces one from the current selection. A camera that isn't on the

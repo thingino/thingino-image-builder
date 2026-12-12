@@ -31,6 +31,7 @@ I18N.add("pl", {
   notice_warning: "Ostrzeżenie",
   notice_caution: "Uwaga",
   meta_defconfig: "defconfig",
+  meta_options: "opcje",
   meta_build_id: "ID kompilacji",
   deduped_note: "ponownie użyto istniejącego identycznego obrazu",
   state_queued: "W kolejce",
@@ -81,6 +82,12 @@ I18N.add("pl", {
   help_lang: "Zmień język interfejsu (wykrywany automatycznie z przeglądarki).",
   help_settings: "Ustawienia: wybierz, z której gałęzi thingino budować.",
   help_branch: "Wybierz gałąź thingino, z której budować. Lista kamer jest odpowiednio aktualizowana.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Opcje budowania",
+  help_options: "Dodatkowe funkcje do wkompilowania. Jeśli opcja jest niedostępna dla wybranej kamery lub gałęzi, budowanie zatrzymuje się z błędem.",
+  help_opts_active: "Te opcje dotyczą Twojego następnego budowania. Kliknij, aby zmienić je w Ustawieniach.",
+  failed_options_hint: "To budowanie miało dodatkowe opcje. Jeśli któraś jest niedostępna dla tej kamery, budowanie się zatrzymuje: wyłącz ją w Ustawieniach i spróbuj ponownie.",
   setting_help_label: "Pokaż podpowiedzi: najedź na dowolny element, aby zobaczyć wskazówkę.",
   privacy_link: "prywatność",
   // share links (?board=&branch=) + the copy-link button

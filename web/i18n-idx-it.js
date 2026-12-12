@@ -31,6 +31,7 @@ I18N.add("it", {
   notice_warning: "Avviso",
   notice_caution: "Attenzione",
   meta_defconfig: "defconfig",
+  meta_options: "opzioni",
   meta_build_id: "id compilazione",
   deduped_note: "riutilizzata un'immagine identica esistente",
   state_queued: "In coda",
@@ -81,6 +82,12 @@ I18N.add("it", {
   help_lang: "Cambia la lingua dell'interfaccia (rilevata automaticamente dal tuo browser).",
   help_settings: "Impostazioni: scegli da quale ramo di thingino compilare.",
   help_branch: "Scegli il ramo di thingino da cui compilare. L'elenco delle telecamere si aggiorna di conseguenza.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Opzioni di compilazione",
+  help_options: "Funzionalità aggiuntive da compilare. Se un'opzione non è disponibile per la telecamera o il ramo scelto, la compilazione si interrompe con un errore.",
+  help_opts_active: "Queste opzioni valgono per la tua prossima compilazione. Fai clic per modificarle nelle Impostazioni.",
+  failed_options_hint: "Questa compilazione aveva opzioni aggiuntive. Se una non è disponibile per questa telecamera, la compilazione si interrompe: disattivala nelle Impostazioni e riprova.",
   setting_help_label: "Mostra i suggerimenti di aiuto: passa il cursore su qualsiasi controllo per un consiglio.",
   privacy_link: "privacy",
   // share links (?board=&branch=) + the copy-link button

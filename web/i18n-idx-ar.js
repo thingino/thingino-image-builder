@@ -31,6 +31,7 @@ I18N.add("ar", {
   notice_warning: "تحذير",
   notice_caution: "تنبيه",
   meta_defconfig: "defconfig",
+  meta_options: "الخيارات",
   meta_build_id: "معرّف البناء",
   deduped_note: "أُعيد استخدام صورة مطابقة موجودة",
   state_queued: "في قائمة الانتظار",
@@ -81,6 +82,12 @@ I18N.add("ar", {
   help_lang: "بدّل لغة الواجهة (تُكتشف تلقائيًا من متصفحك).",
   help_settings: "الإعدادات: اختر فرع thingino الذي تريد البناء منه.",
   help_branch: "اختر فرع thingino المراد البناء منه. تتحدّث قائمة الكاميرات لتطابقه.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "خيارات البناء",
+  help_options: "ميزات إضافية تُضمَّن في البناء. إذا لم يكن خيار ما متاحًا للكاميرا أو الفرع المختار، يتوقف البناء برسالة خطأ.",
+  help_opts_active: "تنطبق هذه الخيارات على بنائك التالي. انقر لتغييرها في الإعدادات.",
+  failed_options_hint: "كان لهذا البناء خيارات إضافية. إذا لم يكن أحدها متاحًا لهذه الكاميرا يتوقف البناء: عطّله في الإعدادات وحاول مجددًا.",
   setting_help_label: "إظهار تلميحات المساعدة: مرّر المؤشر فوق أي عنصر تحكم للحصول على تلميح.",
   privacy_link: "الخصوصية",
   // share links (?board=&branch=) + the copy-link button

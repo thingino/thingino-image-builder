@@ -31,6 +31,7 @@ I18N.add("ru", {
   notice_warning: "Предупреждение",
   notice_caution: "Внимание",
   meta_defconfig: "defconfig",
+  meta_options: "опции",
   meta_build_id: "ID сборки",
   deduped_note: "повторно использован существующий идентичный образ",
   state_queued: "В очереди",
@@ -81,6 +82,12 @@ I18N.add("ru", {
   help_lang: "Переключить язык интерфейса (определяется автоматически по вашему браузеру).",
   help_settings: "Настройки: выберите, из какой ветки thingino выполнять сборку.",
   help_branch: "Выберите ветку thingino для сборки. Список камер обновляется соответственно.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Опции сборки",
+  help_options: "Дополнительные функции для включения в сборку. Если опция недоступна для выбранной камеры или ветки, сборка остановится с ошибкой.",
+  help_opts_active: "Эти опции применятся к вашей следующей сборке. Нажмите, чтобы изменить их в настройках.",
+  failed_options_hint: "В этой сборке были дополнительные опции. Если какая-то недоступна для этой камеры, сборка останавливается: отключите её в настройках и попробуйте снова.",
   setting_help_label: "Показывать подсказки: наведите курсор на любой элемент управления, чтобы увидеть подсказку.",
   privacy_link: "конфиденциальность",
   // share links (?board=&branch=) + the copy-link button

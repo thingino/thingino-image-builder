@@ -31,6 +31,7 @@ I18N.add("en", {
   notice_warning: "Warning",
   notice_caution: "Caution",
   meta_defconfig: "defconfig",
+  meta_options: "options",
   meta_build_id: "build id",
   deduped_note: "reused an existing identical image",
   state_queued: "Queued",
@@ -81,6 +82,12 @@ I18N.add("en", {
   help_lang: "Switch the interface language (auto-detected from your browser).",
   help_settings: "Settings: choose which thingino branch to build from.",
   help_branch: "Pick which thingino branch to build from. The camera list updates to match.",
+  // extra build options (labels/descriptions/warnings come from the broker's
+  // catalog, build-options.json; only these page strings live here)
+  options_label: "Build options",
+  help_options: "Extra features to compile in. An option that isn't available for the chosen camera or branch stops the build with an error.",
+  help_opts_active: "These options apply to your next build. Click to change them in Settings.",
+  failed_options_hint: "This build had extra options. If one isn't available for this camera, the build stops: turn it off in Settings and try again.",
   setting_help_label: "Show help hints: hover any control for a tip.",
   privacy_link: "privacy",
   // share links (?board=&branch=) + the copy-link button

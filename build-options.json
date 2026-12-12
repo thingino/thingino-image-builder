@@ -1,0 +1,62 @@
+[
+  {
+    "id": "netconsole",
+    "defs": [
+      "BR2_PACKAGE_THINGINO_UBOOT_NETCONSOLE=y"
+    ],
+    "label": {
+      "en": "NetConsole (U-Boot console over UDP)",
+      "sk": "NetConsole (konzola U-Bootu cez UDP)",
+      "de": "NetConsole (U-Boot-Konsole über UDP)",
+      "fr": "NetConsole (console U-Boot sur UDP)",
+      "es": "NetConsole (consola de U-Boot por UDP)",
+      "it": "NetConsole (console U-Boot via UDP)",
+      "nl": "NetConsole (U-Boot-console via UDP)",
+      "pl": "NetConsole (konsola U-Boot przez UDP)",
+      "pt": "NetConsole (consola U-Boot por UDP)",
+      "ru": "NetConsole (консоль U-Boot по UDP)",
+      "uk": "NetConsole (консоль U-Boot через UDP)",
+      "tr": "NetConsole (UDP üzerinden U-Boot konsolu)",
+      "ar": "NetConsole (طرفية U-Boot عبر UDP)",
+      "ja": "NetConsole（UDP 経由の U-Boot コンソール）",
+      "ko": "NetConsole (UDP를 통한 U-Boot 콘솔)",
+      "zh": "NetConsole（通过 UDP 的 U-Boot 控制台）"
+    },
+    "desc": {
+      "en": "Interactive U-Boot prompt over the network instead of the serial port. Anyone on the same local network can reach it during the 5 s boot delay. Needs a camera with Ethernet or USB OTG and a recent bootloader (master, ciao branches); on any other camera the build stops with an error.",
+      "sk": "Interaktívna konzola U-Bootu po sieti namiesto sériového portu. Počas 5 s oneskorenia štartu sa k nej dostane ktokoľvek v tej istej lokálnej sieti. Vyžaduje kameru s Ethernetom alebo USB OTG a novší bootloader (vetvy master, ciao); na inej kamere sa zostavenie zastaví s chybou.",
+      "de": "Interaktive U-Boot-Eingabeaufforderung über das Netzwerk statt der seriellen Schnittstelle. Während der 5 s Boot-Verzögerung ist sie für jeden im selben lokalen Netz erreichbar. Erfordert eine Kamera mit Ethernet oder USB OTG und einen neueren Bootloader (Zweige master, ciao); bei jeder anderen Kamera bricht der Build mit einem Fehler ab.",
+      "fr": "Invite U-Boot interactive via le réseau au lieu du port série. Toute personne sur le même réseau local peut y accéder pendant le délai de démarrage de 5 s. Nécessite une caméra avec Ethernet ou USB OTG et un bootloader récent (branches master, ciao) ; sur toute autre caméra, la compilation s'arrête avec une erreur.",
+      "es": "Consola interactiva de U-Boot por red en lugar del puerto serie. Cualquiera en la misma red local puede acceder a ella durante el retardo de arranque de 5 s. Requiere una cámara con Ethernet o USB OTG y un bootloader reciente (ramas master, ciao); en cualquier otra cámara la compilación se detiene con un error.",
+      "it": "Prompt U-Boot interattivo via rete invece della porta seriale. Chiunque sulla stessa rete locale può raggiungerlo durante il ritardo di avvio di 5 s. Richiede una telecamera con Ethernet o USB OTG e un bootloader recente (rami master, ciao); su qualsiasi altra telecamera la compilazione si interrompe con un errore.",
+      "nl": "Interactieve U-Boot-prompt via het netwerk in plaats van de seriële poort. Iedereen op hetzelfde lokale netwerk kan er tijdens de opstartvertraging van 5 s bij. Vereist een camera met Ethernet of USB OTG en een recente bootloader (branches master, ciao); op elke andere camera stopt de build met een foutmelding.",
+      "pl": "Interaktywny wiersz poleceń U-Boot przez sieć zamiast portu szeregowego. Każdy w tej samej sieci lokalnej może się do niego dostać w ciągu 5 s opóźnienia startu. Wymaga kamery z Ethernetem lub USB OTG i nowszego bootloadera (gałęzie master, ciao); na każdej innej kamerze budowanie zatrzymuje się z błędem.",
+      "pt": "Prompt interativo do U-Boot pela rede em vez da porta série. Qualquer pessoa na mesma rede local pode aceder durante o atraso de arranque de 5 s. Requer uma câmara com Ethernet ou USB OTG e um bootloader recente (ramos master, ciao); em qualquer outra câmara a compilação para com um erro.",
+      "ru": "Интерактивная консоль U-Boot по сети вместо последовательного порта. Во время 5-секундной задержки загрузки к ней может подключиться любой в той же локальной сети. Нужна камера с Ethernet или USB OTG и свежий загрузчик (ветки master, ciao); на любой другой камере сборка остановится с ошибкой.",
+      "uk": "Інтерактивна консоль U-Boot через мережу замість послідовного порту. Під час 5-секундної затримки завантаження до неї може під'єднатися будь-хто в тій самій локальній мережі. Потрібна камера з Ethernet або USB OTG і новий завантажувач (гілки master, ciao); на будь-якій іншій камері збирання зупиниться з помилкою.",
+      "tr": "Seri port yerine ağ üzerinden etkileşimli U-Boot istemi. 5 sn'lik açılış gecikmesi sırasında aynı yerel ağdaki herkes erişebilir. Ethernet veya USB OTG'li bir kamera ve güncel bir önyükleyici gerektirir (master, ciao dalları); diğer kameralarda derleme bir hatayla durur.",
+      "ar": "موجّه U-Boot تفاعلي عبر الشبكة بدلًا من المنفذ التسلسلي. يمكن لأي شخص على الشبكة المحلية نفسها الوصول إليه خلال مهلة الإقلاع البالغة 5 ثوانٍ. يتطلب كاميرا بها Ethernet أو USB OTG ومحمّل إقلاع حديثًا (الفرعان master وciao)؛ وعلى أي كاميرا أخرى يتوقف البناء برسالة خطأ.",
+      "ja": "シリアルポートの代わりにネットワーク経由で U-Boot の対話プロンプトを使えます。5 秒の起動待ちの間、同じローカルネットワーク上の誰でもアクセスできます。Ethernet または USB OTG を備えたカメラと新しいブートローダー（master、ciao ブランチ）が必要です。それ以外のカメラではビルドがエラーで停止します。",
+      "ko": "시리얼 포트 대신 네트워크로 U-Boot 대화형 프롬프트를 사용합니다. 5초 부팅 지연 동안 같은 로컬 네트워크의 누구나 접근할 수 있습니다. Ethernet 또는 USB OTG가 있는 카메라와 최신 부트로더(master, ciao 브랜치)가 필요하며, 그 밖의 카메라에서는 빌드가 오류로 중단됩니다.",
+      "zh": "通过网络而非串口使用交互式 U-Boot 提示符。在 5 秒启动延迟期间，同一局域网内的任何人都能访问它。需要带以太网或 USB OTG 的摄像头以及较新的引导程序（master、ciao 分支）；在其他摄像头上构建会报错停止。"
+    },
+    "warn": {
+      "en": "NetConsole: U-Boot on LAN",
+      "sk": "NetConsole: U-Boot v LAN",
+      "de": "NetConsole: U-Boot im LAN",
+      "fr": "NetConsole : U-Boot sur le LAN",
+      "es": "NetConsole: U-Boot en la LAN",
+      "it": "NetConsole: U-Boot sulla LAN",
+      "nl": "NetConsole: U-Boot op het LAN",
+      "pl": "NetConsole: U-Boot w sieci LAN",
+      "pt": "NetConsole: U-Boot na LAN",
+      "ru": "NetConsole: U-Boot в локальной сети",
+      "uk": "NetConsole: U-Boot у локальній мережі",
+      "tr": "NetConsole: U-Boot yerel ağda",
+      "ar": "NetConsole: ‏U-Boot على الشبكة المحلية",
+      "ja": "NetConsole：LAN 上の U-Boot",
+      "ko": "NetConsole: LAN의 U-Boot",
+      "zh": "NetConsole：U-Boot 暴露于局域网"
+    }
+  }
+]

@@ -9,6 +9,7 @@ on:
     paths:
       - "worker/src/**"
       - "worker/wrangler.toml"
+      - "build-options.json"   # shared option catalog, bundled into the Worker
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
